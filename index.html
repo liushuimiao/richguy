@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你适合在淘宝开什么店</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #fff9f5;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --text-secondary: #999999;
+    --border: #f0e0d0;
+    --accent: #ff5000;
+    --accent-light: #fff0e8;
+    --selected: #ff5000;
+    --selected-text: #ffffff;
+    --progress: #f5d5c0;
+    --progress-active: #ff5000;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .home { text-align: center; padding: 60px 0; }
+
+  .home-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 6px 16px;
+    margin-bottom: 32px;
+  }
+
+  .home h1 {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 48px;
+    line-height: 1.3;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    font-size: 15px;
+    letter-spacing: 1px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: inherit;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--accent); }
+
+  .progress-wrapper {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 16px 24px;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-text { font-size: 12px; color: var(--text-secondary); letter-spacing: 0.5px; }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--progress);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--progress-active);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 2px;
+  }
+
+  .quiz { padding: 80px 0 40px; }
+
+  .question-card {
+    display: none;
+    animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .question-card.active { display: block; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-number { font-size: 11px; color: var(--text-secondary); letter-spacing: 2px; margin-bottom: 20px; }
+  .question-text { font-size: 20px; font-weight: 500; letter-spacing: -0.3px; margin-bottom: 32px; line-height: 1.5; }
+
+  /* AB 选项文字 */
+  .ab-options {
+    margin-bottom: 28px;
+  }
+
+  .ab-option {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+
+  .ab-option strong {
+    color: var(--accent);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  /* 5 程度圆形选择器 */
+  .scale-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+
+  .scale-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .scale-dot-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .scale-dot {
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .scale-dot:hover {
+    border-color: var(--accent);
+    transform: scale(1.1);
+  }
+
+  .scale-dot.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  /* 圆形大小：大-中-小-中-大，字母大小与圆一致 */
+  .scale-dot.size-1 { width: 44px; height: 44px; }
+  .scale-dot.size-2 { width: 36px; height: 36px; }
+  .scale-dot.size-3 { width: 28px; height: 28px; }
+  .scale-dot.size-4 { width: 36px; height: 36px; }
+  .scale-dot.size-5 { width: 44px; height: 44px; }
+
+  .scale-dot-label.label-a { font-size: 15px; margin-right: 2px; }
+  .scale-dot-label.label-b { font-size: 15px; margin-left: 2px; }
+
+  /* 结果页 */
+  .result { text-align: center; padding: 60px 0 40px; display: none; }
+  .result.active { display: block; animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  .result-label { font-size: 12px; letter-spacing: 3px; color: var(--text-secondary); margin-bottom: 16px; }
+  .result-shop { font-size: 32px; font-weight: 700; color: var(--accent); margin-bottom: 24px; line-height: 1.3; }
+  .result-desc {
+    font-size: 16px; color: var(--text-secondary);
+    margin-bottom: 48px; line-height: 1.8;
+    max-width: 340px; margin-left: auto; margin-right: auto;
+  }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="home" id="home">
+    <div class="home-tag">QUIZ</div>
+    <h1>你适合在淘宝<br>开什么店</h1>
+    <button class="btn btn-primary" onclick="startQuiz()">开始测试</button>
+  </div>
+
+  <div class="quiz hidden" id="quiz">
+    <div class="progress-wrapper">
+      <div class="progress-info">
+        <span class="progress-text" id="progressText">1 / 10</span>
+        <span class="progress-text" id="progressPercent">10%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+      </div>
+    </div>
+    <div id="questionsContainer"></div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-label">你最适合开的淘宝店铺是</div>
+    <h2 class="result-shop" id="resultShop">「马桶刷专卖店」</h2>
+    <p class="result-desc" id="resultDesc">你是一个有条理的人，适合做清洁相关的事。</p>
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="shareResult()">分享结果</button>
+      <button class="btn btn-outline" onclick="restartQuiz()">再测一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "你被空降到一个陌生星球，身上只有一件地球带来的东西。你希望是？",
+    options: { a: "一本空白笔记本，记录一切", b: "一个对讲机，随时联系" }
+  },
+  {
+    q: "如果你的性格是一种调味品，你觉得它更接近？",
+    options: { a: "盐，低调但什么都需要", b: "辣椒，有人爱有人恨但绝不无聊" }
+  },
+  {
+    q: "你走进一家完全由你说了算的店，你第一件要做的事是？",
+    options: { a: "先把货架按颜色分类", b: "放一首最大声的歌然后跟着唱" }
+  },
+  {
+    q: "有人请你给他的新公寓推荐一样东西，只能推荐一样。你会推荐？",
+    options: { a: "一个好枕头，睡得好比什么都重要", b: "一个投影仪，在家就能开电影院" }
+  },
+  {
+    q: "你的大脑现在是一个工作台，台上摆得最满的东西是？",
+    options: { a: "待办清单，密密麻麻", b: "各种奇奇怪怪的灵感碎片，不知道哪天能用上" }
+  },
+  {
+    q: "如果你必须和一个东西共度余生，你选？",
+    options: { a: "一张桌子，稳定、可靠、能放东西", b: "一朵云，飘到哪算哪，永不无聊" }
+  },
+  {
+    q: "你做决定的方式更接近？",
+    options: { a: "列一个 pros and cons 清单", b: "抛硬币，但硬币落地之前我就知道自己希望是哪面" }
+  },
+  {
+    q: "如果你的生活是一本书，你觉得这本书的类型是？",
+    options: { a: "一本说明书，条理清晰，按部就班", b: "一本悬疑小说，连我自己都不知道下一章发生什么" }
+  },
+  {
+    q: "有人给你 100 万开一家店，但规定你只能卖一类东西。你会选？",
+    options: { a: "实用的、每天都要用的，不愁没复购", b: "有趣的、别人没想到的，好玩比赚钱重要" }
+  },
+  {
+    q: "周末你终于有空了，你最理想的过法是？",
+    options: { a: "把家里收拾一遍，列下周计划，早睡", b: "睡到不知道几点，醒来再说到时候再说" }
+  }
+];
+
+const shops = [
+  { name: "「人体工学马桶刷旗舰店」", desc: "你把小事做到极致", dims: { ei: 1, sn: 1, tf: 1, jp: 1 } },
+  { name: "「深夜情绪零食铺」", desc: "你懂人在半夜三点需要的不是热量是被理解", dims: { ei: -1, sn: -1, tf: -1, jp: -1 } },
+  { name: "「二手旧书盲盒店」", desc: "你觉得一本不知道内容的旧书比一本全新的畅销书有趣得多", dims: { ei: -1, sn: -1, tf: -1, jp: 1 } },
+  { name: "「宠物墓碑定制工坊」", desc: "你不害怕面对别人觉得沉重的话题", dims: { ei: -1, sn: 1, tf: -1, jp: 1 } },
+  { name: "「家用防脱地漏专卖店」", desc: "你关注的都是别人忽视的角落", dims: { ei: 1, sn: 1, tf: 1, jp: 0 } },
+  { name: "「复古机械键盘组装体验店」", desc: "你喜欢动手", dims: { ei: -1, sn: 1, tf: 1, jp: 1 } },
+  { name: "「充气沙发测评&零售店」", desc: "你懒得认真但又不能太随便", dims: { ei: 1, sn: 1, tf: -1, jp: -1 } },
+  { name: "「会说话的蓝牙音箱盆栽」", desc: "你觉得世界太安静了", dims: { ei: 1, sn: -1, tf: -1, jp: -1 } },
+  { name: "「万片拼图疗愈馆」", desc: "你相信专注是最好的冥想", dims: { ei: -1, sn: 1, tf: 1, jp: 0 } },
+  { name: "「奇葩雨伞集合店」", desc: "你觉得一把伞不只是遮雨的工具", dims: { ei: 1, sn: -1, tf: 0, jp: -1 } },
+  { name: "「手工肥皂雕刻工具店」", desc: "你对精细操作有天然执念", dims: { ei: -1, sn: 0, tf: 1, jp: 1 } },
+  { name: "「仿真蟑螂恶作剧道具批发」", desc: "你觉得生活太严肃了", dims: { ei: 1, sn: -1, tf: 1, jp: -1 } },
+  { name: "「智能泡脚桶旗舰店」", desc: "你讲究实用也讲究体验", dims: { ei: 1, sn: 1, tf: 1, jp: -1 } },
+  { name: "「社恐专属静音小物件店」", desc: "你懂不想被注意但又想被理解的感觉", dims: { ei: -1, sn: 1, tf: 1, jp: -1 } },
+  { name: "「巨型抱枕定制工厂」", desc: "你内心柔软", dims: { ei: 1, sn: -1, tf: -1, jp: 1 } },
+  { name: "「迷你水泥搅拌机桌面版」", desc: "别人觉得水泥搅拌机是工地用的你觉得它也可以是桌面玩具", dims: { ei: 1, sn: 0, tf: 1, jp: -1 } },
+  { name: "「手工扎染拖鞋工坊」", desc: "你喜欢慢工出细活", dims: { ei: -1, sn: -1, tf: -1, jp: 0 } },
+  { name: "「自动分类药盒+每日提醒」", desc: "你对秩序有强迫性需求", dims: { ei: 0, sn: 1, tf: 1, jp: 1 } },
+  { name: "「发光盐灯白噪音一体机」", desc: "你是一个氛围感大师", dims: { ei: -1, sn: -1, tf: 0, jp: -1 } },
+  { name: "「殡葬鲜花订阅服务」", desc: "你不回避死亡", dims: { ei: -1, sn: 0, tf: -1, jp: 1 } },
+  { name: "「过期杂志艺术拼贴材料店」", desc: "你觉得被扔掉的东西最值得被重新看见", dims: { ei: -1, sn: -1, tf: 0, jp: 0 } },
+  { name: "「工业级钢丝球精选铺」", desc: "你相信最不起眼的好东西往往最靠谱", dims: { ei: 1, sn: 1, tf: 0, jp: 0 } },
+  { name: "「手工陶土鼻毛修剪器」", desc: "你觉得再日常的事也值得被审美化", dims: { ei: 0, sn: -1, tf: -1, jp: 1 } },
+  { name: "「办公室抽屉收纳隔断系统」", desc: "你对空间秩序有天然的敏感度", dims: { ei: 0, sn: 1, tf: 1, jp: 1 } },
+  { name: "「可食用昆虫零食体验馆」", desc: "你觉得世界的边界就是用来被打破的", dims: { ei: 1, sn: -1, tf: 0, jp: -1 } },
+  { name: "「老式暖水瓶复古收藏馆」", desc: "你对旧时代的物件有一种说不清的执念", dims: { ei: -1, sn: 0, tf: -1, jp: 1 } },
+  { name: "「宠物假发造型定制工作室」", desc: "你觉得宠物不只是宠物", dims: { ei: 1, sn: -1, tf: -1, jp: 0 } },
+  { name: "「便携式折叠马扎旗舰店」", desc: "你是一个实用主义者中的浪漫派", dims: { ei: 0, sn: 1, tf: 1, jp: -1 } },
+  { name: "「情绪稳定香薰蜡烛实验室」", desc: "你觉得味道比语言更能安抚人心", dims: { ei: -1, sn: -1, tf: -1, jp: 0 } },
+  { name: "「不锈钢搓衣板（现代改良版）」", desc: "你觉得老办法不一定老只是缺个好设计", dims: { ei: 1, sn: 0, tf: 1, jp: 1 } },
+  { name: "「迷你手动爆米花机体验店」", desc: "你享受过程大于结果", dims: { ei: 0, sn: -1, tf: 0, jp: -1 } },
+  { name: "「专业修脚工具套装旗舰店」", desc: "你关注脚胜过关注脸", dims: { ei: -1, sn: 1, tf: 1, jp: 0 } },
+  { name: "「反人类设计吐槽展览馆」", desc: "你对不合理的设计有一种天然愤怒", dims: { ei: 1, sn: -1, tf: 1, jp: -1 } },
+  { name: "「手工编织苍蝇拍工作室」", desc: "你觉得连拍苍蝇都该有格调", dims: { ei: -1, sn: 0, tf: -1, jp: -1 } },
+  { name: "「智能感应垃圾桶（会说话版）」", desc: "你觉得垃圾桶不该只是垃圾桶", dims: { ei: 1, sn: 0, tf: 0, jp: -1 } },
+  { name: "「古法手工熬制猪油体验馆」", desc: "你相信最传统的东西往往最好", dims: { ei: -1, sn: 1, tf: 0, jp: 1 } },
+  { name: "「桌面微型流水景观鱼缸」", desc: "你需要一点水声来对抗世界的噪音", dims: { ei: -1, sn: -1, tf: 0, jp: 1 } },
+  { name: "「成人彩色塑料积木解压馆」", desc: "你觉得成年人的快乐不应该比小孩子少", dims: { ei: 1, sn: -1, tf: -1, jp: -1 } },
+  { name: "「手工艾草锤养生理疗店」", desc: "你相信老祖宗留下的东西自有道理", dims: { ei: -1, sn: 1, tf: 0, jp: 0 } },
+  { name: "「创意冰箱贴磁吸艺术馆」", desc: "你对小而美的东西没有抵抗力", dims: { ei: 0, sn: -1, tf: -1, jp: 1 } },
+  { name: "「专业级晾衣绳张力调节器」", desc: "你连晾衣服都要追求完美", dims: { ei: 1, sn: 1, tf: 1, jp: 0 } },
+  { name: "「手工草木染围巾工坊」", desc: "你喜欢从自然里提取颜色", dims: { ei: -1, sn: -1, tf: -1, jp: 0 } },
+  { name: "「复古铁皮青蛙发条玩具店」", desc: "你觉得最原始的机械结构最迷人", dims: { ei: 0, sn: 1, tf: -1, jp: 1 } },
+  { name: "「纳米级缝隙清洁刷专卖店」", desc: "你对缝隙有一种执念", dims: { ei: 1, sn: 1, tf: 1, jp: 1 } },
+  { name: "「可种植铅笔（含种子笔帽）」", desc: "你觉得用完的东西不该被扔掉", dims: { ei: -1, sn: 0, tf: -1, jp: 1 } },
+  { name: "「磁吸模块化调料收纳系统」", desc: "你对厨房秩序有近乎偏执的追求", dims: { ei: 0, sn: 1, tf: 1, jp: 1 } },
+  { name: "「手工黄铜书签锻造坊」", desc: "你觉得读书这件事值得配一枚好看的书签", dims: { ei: -1, sn: 0, tf: 0, jp: 1 } },
+  { name: "「多功能折叠购物袋艺术馆」", desc: "你觉得环保不需要牺牲美感", dims: { ei: 1, sn: -1, tf: 0, jp: 0 } },
+  { name: "「恒温智能电热饭盒旗舰」", desc: "你相信热饭比外卖更能治愈一个人", dims: { ei: 0, sn: 1, tf: 1, jp: 0 } },
+  { name: "「创意马桶吸盘疏通神器」", desc: "你不怕脏不怕堵你怕的是没有好的工具", dims: { ei: 1, sn: 1, tf: 1, jp: -1 } }
+];
+
+let dimScores = { ei: 0, sn: 0, tf: 0, jp: 0 };
+let currentQuestion = 0;
+
+function generateQuestions() {
+  const container = document.getElementById('questionsContainer');
+  questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (idx === 0 ? ' active' : '');
+    card.id = 'q' + idx;
+
+    const dimKeys = ['ei', 'sn', 'tf', 'jp'];
+    const dim = dimKeys[idx % 4];
+
+    const sizeClasses = ['size-1', 'size-2', 'size-3', 'size-4', 'size-5'];
+    const values = [-2, -1, 0, 1, 2];
+    let dotsHTML = '<span class="scale-dot-label label-a">A</span>';
+    for (let i = 0; i < 5; i++) {
+      dotsHTML += '<button class="scale-dot ' + sizeClasses[i] + '" onclick="selectScale(' + idx + ', ' + values[i] + ', \'' + dim + '\')"></button>';
+    }
+    dotsHTML += '<span class="scale-dot-label label-b">B</span>';
+
+    card.innerHTML =
+      '<div class="question-number">QUESTION ' + String(idx + 1).padStart(2, '0') + ' · ' + getDimLabel(dim) + '</div>' +
+      '<div class="question-text">' + q.q + '</div>' +
+      '<div class="ab-options">' +
+        '<div class="ab-option"><strong>A：</strong>' + q.options.a + '</div>' +
+        '<div class="ab-option"><strong>B：</strong>' + q.options.b + '</div>' +
+      '</div>' +
+      '<div class="scale-selector">' +
+        '<div class="scale-wrapper">' + dotsHTML + '</div>' +
+      '</div>';
+
+    container.appendChild(card);
+  });
+}
+
+function getDimLabel(dim) {
+  const labels = { ei: 'E / I', sn: 'S / N', tf: 'T / F', jp: 'J / P' };
+  return labels[dim] || '';
+}
+
+function startQuiz() {
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  generateQuestions();
+}
+
+function selectScale(qIdx, value, dim) {
+  const card = document.getElementById('q' + qIdx);
+  const dots = card.querySelectorAll('.scale-dot');
+  dots.forEach(d => d.classList.remove('selected'));
+  const dotIdx = value + 2;
+  dots[dotIdx].classList.add('selected');
+
+  dimScores[dim] += value;
+
+  setTimeout(() => {
+    if (currentQuestion < questions.length - 1) {
+      document.getElementById('q' + currentQuestion).classList.remove('active');
+      currentQuestion++;
+      document.getElementById('q' + currentQuestion).classList.add('active');
+      updateProgress();
+    } else {
+      showResult();
+    }
+  }, 400);
+}
+
+function updateProgress() {
+  const pct = Math.round(((currentQuestion + 1) / questions.length) * 100);
+  document.getElementById('progressText').textContent = (currentQuestion + 1) + ' / ' + questions.length;
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function calculateResult() {
+  let bestShop = null;
+  let bestScore = Infinity;
+
+  shops.forEach(s => {
+    let score = 0;
+    score += Math.abs(dimScores.ei - s.dims.ei * 3);
+    score += Math.abs(dimScores.sn - s.dims.sn * 3);
+    score += Math.abs(dimScores.tf - s.dims.tf * 3);
+    score += Math.abs(dimScores.jp - s.dims.jp * 3);
+    if (score < bestScore) {
+      bestScore = score;
+      bestShop = s;
+    }
+  });
+
+  return bestShop;
+}
+
+function showResult() {
+  const shop = calculateResult();
+  const earnings = generateEarnings();
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.add('active');
+  document.getElementById('resultShop').textContent = shop.name;
+  document.getElementById('resultDesc').innerHTML = shop.desc + '。<br><br>你估计能赚' + earnings + '元。';
+}
+
+function generateEarnings() {
+  // 随机生成 0.01 到 1000亿 之间的金额，使用对数分布确保完全随机
+  const minLog = Math.log10(0.01);  // -2
+  const maxLog = Math.log10(100000000000);  // 11
+  const randomLog = minLog + Math.random() * (maxLog - minLog);
+  const amount = Math.pow(10, randomLog);
+  // 格式化：小于1保留2位小数，小于100保留2位小数，大于100保留整数
+  if (amount < 100) {
+    return amount.toFixed(2);
+  } else if (amount < 10000) {
+    return amount.toFixed(1);
+  } else {
+    return Math.round(amount).toLocaleString('zh-CN');
+  }
+}
+
+function shareResult() {
+  const shop = document.getElementById('resultShop').textContent;
+  const desc = document.getElementById('resultDesc').textContent;
+  const text = '我测出来最适合在淘宝开 ' + shop + '\n' + desc + '\n快来测测你适合开什么店\uff01';
+  if (navigator.share) {
+    navigator.share({ title: '你适合在淘宝开什么店', text: text }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => { alert('结果已复制到剪贴板'); });
+  } else { alert(text); }
+}
+
+function restartQuiz() {
+  currentQuestion = 0;
+  dimScores = { ei: 0, sn: 0, tf: 0, jp: 0 };
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('quiz').classList.remove('hidden');
+  document.getElementById('questionsContainer').innerHTML = '';
+  generateQuestions();
+  updateProgress();
+}
+</script>
+</body>
+</html>
